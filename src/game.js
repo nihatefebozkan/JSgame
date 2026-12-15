@@ -234,8 +234,11 @@ menuBtn.addEventListener('click', async () => {
 canvas.addEventListener('click', e => {
   if (!oyunabasladimi || oyundurdumu || countdownactive) return;
   const rect = canvas.getBoundingClientRect();
-  const clickX = e.clientX - rect.left;
-  const clickY = e.clientY - rect.top;
+  // Scale click coordinates from CSS pixels to canvas internal pixels (800x600)
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clickX = (e.clientX - rect.left) * scaleX;
+  const clickY = (e.clientY - rect.top) * scaleY;
   const startX = player.x + player.width / 2;
   const startY = player.y + player.height / 2;
   const dx = clickX - startX;
