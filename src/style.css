@@ -1,183 +1,910 @@
+/* ========================================
+   CSS Variables - Design System
+   ======================================== */
+:root {
+  /* Color Palette */
+  --color-bg: #1a1a2e;
+  --color-bg-elevated: #16213e;
+  --color-surface: #0f3460;
+  --color-surface-hover: #1a4a7a;
+  --color-primary: #e94560;
+  --color-primary-hover: #d63a55;
+  --color-primary-active: #b82e45;
+  --color-secondary: #00d9ff;
+  --color-secondary-hover: #00b8d9;
+  --color-accent: #ffd700;
+  --color-text: #ffffff;
+  --color-text-muted: #a0aec0;
+  --color-danger: #e53e3e;
+  --color-success: #48bb78;
+  --color-border: #2d3748;
+  
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-size-4xl: 2.5rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height: 1.6;
+  
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 20px rgba(0, 217, 255, 0.3);
+  --shadow-glow-primary: 0 0 20px rgba(233, 69, 96, 0.4);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+  
+  /* Z-index */
+  --z-base: 1;
+  --z-overlay: 10;
+  --z-modal: 20;
+  --z-toast: 30;
+  --z-ui: 40;
+  
+  /* Game Canvas */
+  --canvas-width: 800px;
+  --canvas-height: 600px;
+  --canvas-border-radius: 12px;
+}
 
-html, body {
+/* ========================================
+   Reset & Base
+   ======================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  position: relative;      /* overlay’ler için gerekli */
-  background: #222;
-  font-family: Arial, sans-serif;
+  background: var(--color-bg);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+/* ========================================
+   Game Container - Responsive
+   ======================================== */
+#game-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: var(--space-4);
+}
 
-#startscreen {
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(0, 0, 0, 0.9);
+/* Canvas wrapper for responsive scaling */
+#canvas-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: var(--canvas-width);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--canvas-border-radius);
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--color-bg-elevated) 0%, var(--color-bg) 100%);
+  border: 2px solid var(--color-border);
+  box-shadow: 
+    var(--shadow-lg),
+    inset 0 0 60px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+#gamecanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+/* Canvas glow effect */
+#canvas-wrapper.glow {
+  animation: canvasGlow 3s ease-in-out infinite;
+}
+
+@keyframes canvasGlow {
+  0%, 100% { 
+    box-shadow: 
+      var(--shadow-lg),
+      inset 0 0 60px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 0 30px rgba(0, 217, 255, 0.2);
+  }
+  50% { 
+    box-shadow: 
+      var(--shadow-lg),
+      inset 0 0 60px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 0 50px rgba(0, 217, 255, 0.5),
+      0 0 80px rgba(0, 217, 255, 0.2);
+  }
+}
+
+/* ========================================
+   Overlay Screens - Base Styles
+   ======================================== */
+.overlay {
+  position: fixed;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
-}
-#startscreen.hidden {
-  display: none;
-}
-#startbutton {
-  padding: 15px 30px;
-  font-size: 2rem;
-  color: #fff;
-  background: #e74c3c;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-#startbutton:hover {
-  background: #c0392b;
+  background: rgba(10, 10, 30, 0.95);
+  backdrop-filter: blur(8px);
+  z-index: var(--z-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-slow), visibility var(--transition-slow);
 }
 
-.volume-control {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 30;              /* upgrademenu’dan, startScreen’den önce gelmesi gerekirse z-index’i ayarlayın */
+.overlay.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.overlay-content {
+  width: 100%;
+  max-width: 480px;
+  padding: var(--space-8);
+  text-align: center;
+  transform: translateY(20px) scale(0.95);
+  opacity: 0;
+  transition: transform var(--transition-slow), opacity var(--transition-slow);
+  transition-delay: 50ms;
+}
+
+.overlay.visible .overlay-content {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* ========================================
+   Info Screen
+   ======================================== */
+#infoScreen .overlay-content h2 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-4);
+  background: linear-gradient(135deg, var(--color-text) 0%, var(--color-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#infoScreen .overlay-content p {
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-3);
+  line-height: 1.7;
+}
+
+#infoScreen .overlay-content p:last-of-type {
+  margin-bottom: var(--space-6);
+}
+
+/* ========================================
+   Start Screen
+   ======================================== */
+#startscreen .overlay-content {
+  max-width: 360px;
+}
+
+#startscreen h2 {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-2);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#startscreen .subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-8);
+}
+
+/* ========================================
+   Upgrade Menu
+   ======================================== */
+#upgrademenu .overlay-content {
+  max-width: 400px;
+}
+
+#upgrademenu h2 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-2);
+}
+
+#upgrademenu .upgrade-subtitle {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-6);
+}
+
+.upgrade-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.upgrade-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  text-align: left;
+  width: 100%;
+}
+
+.upgrade-btn:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-secondary);
+  transform: translateX(4px);
+  box-shadow: var(--shadow-md), var(--shadow-glow);
+}
+
+.upgrade-btn:active {
+  transform: translateX(0) scale(0.98);
+  transition-duration: 50ms;
+}
+
+.upgrade-btn:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.upgrade-btn .upgrade-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xl);
+  flex-shrink: 0;
+}
+
+.upgrade-btn .upgrade-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.upgrade-btn .upgrade-desc {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Game Over Screen
+   ======================================== */
+#gameOverScreen .overlay-content {
+  max-width: 400px;
+}
+
+#gameOverScreen h2 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-danger);
+  margin-bottom: var(--space-2);
+}
+
+#gameOverScreen .final-score {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
+  margin: var(--space-4) 0;
+}
+
+#gameOverScreen .final-level {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-8);
+}
+
+/* ========================================
+   Buttons - Unified Style
+   ======================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary), #c53050);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md), var(--shadow-glow-primary);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--color-primary-hover), #b02a45);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: var(--shadow-sm), var(--shadow-glow-primary);
+  transition-duration: 50ms;
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-secondary);
+  box-shadow: var(--shadow-md), var(--shadow-glow);
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
+  transition-duration: 50ms;
+}
+
+.btn-large {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-lg);
+}
+
+.btn-icon {
+  font-size: var(--font-size-xl);
+}
+
+/* ========================================
+   Volume Control
+   ======================================== */
+.volume-control {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-ui);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(-20px);
+  animation: slideDown var(--transition-slow) forwards;
+  animation-delay: 200ms;
+}
+
+@keyframes slideDown {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .volume-control label {
-  color: #eee;
-  font-size: 1rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.volume-slider-wrapper {
+  position: relative;
+  width: 120px;
+  height: 24px;
 }
 
 #volumeSlider {
-  width: 150px;
+  width: 100%;
+  height: 100%;
   -webkit-appearance: none;
-  height: 6px;
-  background: #555;
-  border-radius: 3px;
+  appearance: none;
+  background: transparent;
   cursor: pointer;
+  padding: 0;
+}
+
+#volumeSlider::-webkit-slider-track {
+  height: 6px;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
 }
 
 #volumeSlider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  background: #0af;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
   border-radius: 50%;
+  box-shadow: var(--shadow-sm), 0 0 10px rgba(0, 217, 255, 0.5);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  margin-top: -7px;
+}
+
+#volumeSlider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: var(--shadow-md), 0 0 15px rgba(0, 217, 255, 0.8);
+}
+
+#volumeSlider::-moz-range-track {
+  height: 6px;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  border: none;
 }
 
 #volumeSlider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  background: #0af;
-  border: none;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
   border-radius: 50%;
-}
-
-
-/* Upgrade Menüsü */
-#upgrademenu {
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(0, 0, 0, 0.85);
-  display: none;            /* JS ile açılacak */
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  color: #fff;
-  z-index: 20;
-}
-#upgrademenu h2 {
-  margin: 0;
-  font-size: 2rem;
-}
-#upgrademenu p {
-  margin: 0;
-  font-size: 1.2rem;
-}
-#upgrademenu button {
-  padding: 10px 20px;
-  font-size: 1rem;
   border: none;
-  border-radius: 4px;
-  background: #3498db;
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-#upgrademenu button:hover {
-  background: #2980b9;
+  box-shadow: var(--shadow-sm), 0 0 10px rgba(0, 217, 255, 0.5);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-/* Oyun Canvas */
-#gamecanvas {
-  display: block;
-  margin: 20px auto;
-  width: 800px;              /* İstediğin genişlik */
-  height: 600px;             /* İstediğin yükseklik */
-  background: radial-gradient(circle at center, #222, #111);
-  border: 2px solid #333;
-  border-radius: 12px;
-  box-shadow:
-    0 0 20px rgba(0, 0, 0, 0.8),        /* dış gölge */
-    inset 0 0 15px rgba(255, 255, 255, 0.05); /* iç hafif parlama */
-  position: relative;
-  z-index: 1;
-  overflow: hidden;          /* kenarlardan taşmayı gizler */
-
+#volumeSlider::-moz-range-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: var(--shadow-md), 0 0 15px rgba(0, 217, 255, 0.8);
 }
 
-/* Opsiyonel: Neon stilinde hafif bir “pulse” animasyonu */
-@keyframes neonPulse {
-  0%, 100% { box-shadow: 0 0 15px rgba(0, 200, 255, 0.6), inset 0 0 10px rgba(0, 200, 255, 0.2); }
-  50%      { box-shadow: 0 0 25px rgba(0, 200, 255, 1),   inset 0 0 15px rgba(0, 200, 255, 0.3); }
-}
-#gamecanvas.glow {
-  animation: neonPulse 3s ease-in-out infinite;
+/* ========================================
+   In-Game HUD (Canvas Overlay)
+   ======================================== */
+#hud {
+  position: fixed;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: var(--z-ui);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  opacity: 0;
+  transform: translateX(-20px);
+  animation: slideRight var(--transition-slow) forwards;
+  animation-delay: 300ms;
+  pointer-events: none;
 }
 
-.overlay {
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(0, 0, 0, 0.9);
+@keyframes slideRight {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.hud-item .hud-icon {
+  font-size: var(--font-size-lg);
+}
+
+.hud-item .hud-value {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
+}
+
+.hud-item.hp .hud-value {
+  color: var(--color-danger);
+}
+
+.hud-item.level .hud-value {
+  color: var(--color-secondary);
+}
+
+/* ========================================
+   Countdown Overlay (on Canvas)
+   ======================================== */
+#countdownOverlay {
+  position: fixed;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: var(--z-modal);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base), visibility var(--transition-base);
 }
-.hidden {
-  display: none !important;
+
+#countdownOverlay.visible {
+  opacity: 1;
+  visibility: visible;
 }
-.info-content {
-  max-width: 600px;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  line-height: 1.5;
-  text-align: center;
+
+#countdownNumber {
+  font-size: clamp(6rem, 20vw, 12rem);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  text-shadow: 
+    0 0 30px rgba(0, 217, 255, 0.8),
+    0 0 60px rgba(233, 69, 96, 0.5);
+  transform: scale(0.5);
+  opacity: 0;
+  animation: countdownPop 1s ease-out forwards;
 }
-.info-content h2 {
-  margin-bottom: 1rem;
-  font-size: 2rem;
+
+@keyframes countdownPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  20% { transform: scale(1.1); opacity: 1; }
+  40% { transform: scale(1); }
+  80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0; }
 }
-.info-content p {
-  margin: 0.5rem 0;
+
+/* ========================================
+   Screen Transitions
+   ======================================== */
+.screen-transition {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-toast);
+  pointer-events: none;
+  opacity: 0;
 }
-.info-content button {
-  margin-top: 1.5rem;
-  padding: 10px 20px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  border: none;
-  border-radius: 5px;
-  background: #e74c3c;
-  color: #fff;
+
+.screen-transition::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--transition-slow);
 }
-.info-content button:hover {
-  background: #c0392b;
+
+.screen-transition.active::before {
+  transform: scaleY(1);
+}
+
+.screen-transition.reverse::before {
+  transform-origin: bottom;
+  transform: scaleY(1);
+}
+
+.screen-transition.reverse.active::before {
+  transform: scaleY(0);
+}
+
+/* ========================================
+   Responsive - Mobile First
+   ======================================== */
+@media (max-width: 768px) {
+  :root {
+    --font-size-4xl: 2rem;
+    --font-size-3xl: 1.75rem;
+    --font-size-2xl: 1.5rem;
+    --space-8: 1.5rem;
+    --space-6: 1.25rem;
+  }
+  
+  #game-container {
+    padding: var(--space-2);
+  }
+  
+  .volume-control {
+    top: var(--space-2);
+    right: var(--space-2);
+    padding: var(--space-2);
+  }
+  
+  .volume-control label {
+    display: none;
+  }
+  
+  .volume-slider-wrapper {
+    width: 100px;
+  }
+  
+  #hud {
+    top: var(--space-2);
+    left: var(--space-2);
+    right: var(--space-2);
+    flex-direction: row;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  
+  .hud-item {
+    flex: 1;
+    min-width: 80px;
+    justify-content: center;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-xs);
+  }
+  
+  .overlay-content {
+    padding: var(--space-5);
+    margin: var(--space-4);
+  }
+  
+  .upgrade-btn {
+    padding: var(--space-3) var(--space-4);
+  }
+  
+  .upgrade-btn .upgrade-icon {
+    width: 36px;
+    height: 36px;
+    font-size: var(--font-size-lg);
+  }
+  
+  .upgrade-btn .upgrade-text span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --font-size-4xl: 1.75rem;
+    --font-size-3xl: 1.5rem;
+    --space-4: 0.75rem;
+  }
+  
+  #game-container {
+    padding: var(--space-1);
+  }
+  
+  .btn-large {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-size-base);
+  }
+  
+  #countdownNumber {
+    font-size: clamp(4rem, 25vw, 8rem);
+  }
+  
+  .hud-item {
+    min-width: 70px;
+    padding: var(--space-1) var(--space-2);
+    font-size: 0.7rem;
+  }
+  
+  .hud-item .hud-icon {
+    font-size: var(--font-size-base);
+  }
+  
+  .volume-slider-wrapper {
+    width: 80px;
+  }
+  
+  .overlay-content {
+    padding: var(--space-4);
+    margin: var(--space-2);
+  }
+  
+  .upgrade-btn {
+    padding: var(--space-3);
+    gap: var(--space-3);
+  }
+  
+  .upgrade-btn .upgrade-icon {
+    width: 32px;
+    height: 32px;
+    font-size: var(--font-size-base);
+  }
+  
+  .upgrade-btn .upgrade-desc {
+    font-size: 0.7rem;
+  }
+  
+  #gameOverScreen .final-score {
+    font-size: var(--font-size-3xl);
+  }
+  
+  #startscreen h2 {
+    font-size: var(--font-size-3xl);
+  }
+}
+
+/* Extra small screens (375px and below) */
+@media (max-width: 375px) {
+  :root {
+    --font-size-4xl: 1.5rem;
+    --font-size-3xl: 1.25rem;
+    --font-size-2xl: 1.125rem;
+    --font-size-xl: 1rem;
+    --font-size-lg: 0.9375rem;
+    --font-size-base: 0.875rem;
+    --font-size-sm: 0.8125rem;
+    --font-size-xs: 0.75rem;
+    --space-8: 1.25rem;
+    --space-6: 1rem;
+    --space-4: 0.625rem;
+    --space-3: 0.5rem;
+    --space-2: 0.375rem;
+  }
+  
+  #game-container {
+    padding: var(--space-1);
+  }
+  
+  .volume-control {
+    top: var(--space-1);
+    right: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+  }
+  
+  .volume-slider-wrapper {
+    width: 70px;
+  }
+  
+  #hud {
+    top: var(--space-1);
+    left: var(--space-1);
+    right: var(--space-1);
+    gap: var(--space-1);
+  }
+  
+  .hud-item {
+    min-width: 65px;
+    padding: var(--space-1) var(--space-2);
+    font-size: 0.6875rem;
+    gap: var(--space-1);
+  }
+  
+  .overlay-content {
+    padding: var(--space-3);
+    margin: var(--space-1);
+  }
+  
+  .btn-large {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+  }
+  
+  .upgrade-btn {
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+  }
+  
+  .upgrade-btn .upgrade-icon {
+    width: 28px;
+    height: 28px;
+    font-size: var(--font-size-sm);
+  }
+  
+  .upgrade-btn .upgrade-text span:first-child {
+    font-size: var(--font-size-sm);
+  }
+  
+  .upgrade-btn .upgrade-desc {
+    font-size: 0.65rem;
+  }
+  
+  #countdownNumber {
+    font-size: clamp(3.5rem, 28vw, 6rem);
+  }
+}
+
+/* ========================================
+   Reduced Motion
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   Focus Visible Polyfill
+   ======================================== */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ========================================
+   Scrollbar (for upgrade menu if needed)
+   ======================================== */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
 }
