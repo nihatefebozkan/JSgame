@@ -2,50 +2,140 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Koçepe Oyunu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- bilgilendirme ekranı -->
-  <div id="infoScreen" class="overlay">
-  <div class="info-content">
-    <h2>Koçepe Oyununa Hoşgeldiniz</h2>
-    <p>W A S D veya yön tuşları ile hareket edeceksiniz.</p>
-    <p>Eli kanlı civcivler sizi bıçaklamak üzere saldırıya kalkışacak. Bu kalkışmaları başarıyla geri püskürtmelisiniz.</p>
-    <p>Elinizin altındaki fare sizin silahınız; ateş ettiğiniz yöne doğru merminiz gider.</p>
-    <p>10 level vardır. 3. levelden itibaren küçük civcivlerden sonra anneleri intikam için sizi doğramaya gelecek; bunu da püskürtmelisiniz.</p>
-    <button id="infoafter">Anladım Oyuna Başlayabilirim</button>
-  </div>
-</div>
+  <div id="game-container">
+    <!-- Screen Transition Overlay -->
+    <div id="screenTransition" class="screen-transition" aria-hidden="true"></div>
 
-<div id="startscreen" class="overlay hidden">
-  <button id="startbutton">Oyuna Başla</button>
-</div>
+    <!-- Volume Control -->
+    <div class="volume-control" role="group" aria-label="Ses kontrolü">
+      <label for="volumeSlider">Ses</label>
+      <div class="volume-slider-wrapper">
+        <input
+          type="range"
+          id="volumeSlider"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.5"
+          aria-label="Arka plan ses seviyesi"
+        />
+      </div>
+    </div>
 
-  <!-- yukseltme menusu -->
-  <div id="upgrademenu">
-    <h2>Seviye Tamamlandı!</h2>
-    <p>Bir güçlendirme seç:</p>
-    <button data-upg="1">1) Mermi sayısını artır</button>
-    <button data-upg="2">2) Karakter hızını artır</button>
-    <button data-upg="3">3) Mermi hızını artır</button>
-    <button data-upg="4">4) Maksimum canı artır</button>
-  </div>
-    <div class="volume-control">
-    <label for="volumeSlider">Arka Plan Ses Seviyesi:</label>
-    <input
-      type="range"
-      id="volumeSlider"
-      min="0"
-      max="1"
-      step="0.01"
-      value="0.5"
-    />
+    <!-- In-Game HUD -->
+    <div id="hud" aria-live="polite" aria-atomic="true">
+      <div class="hud-item score" role="status">
+        <span class="hud-icon">★</span>
+        <span>Skor</span>
+        <span class="hud-value" id="hudScore">0</span>
+      </div>
+      <div class="hud-item level" role="status">
+        <span class="hud-icon">⬆</span>
+        <span>Seviye</span>
+        <span class="hud-value" id="hudLevel">1</span>
+      </div>
+      <div class="hud-item hp" role="status">
+        <span class="hud-icon">♥</span>
+        <span>Can</span>
+        <span class="hud-value" id="hudHealth">10</span>
+      </div>
+    </div>
+
+    <!-- Canvas Wrapper -->
+    <div id="canvas-wrapper">
+      <canvas id="gamecanvas" width="800" height="600" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- Countdown Overlay (on canvas) -->
+    <div id="countdownOverlay" aria-hidden="true">
+      <div id="countdownNumber" aria-live="assertive">3</div>
+    </div>
+
+    <!-- Info Screen -->
+    <div id="infoScreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <div class="overlay-content">
+        <h2 id="infoTitle">Koçepe Oyununa Hoşgeldiniz</h2>
+        <p>W A S D veya yön tuşları ile hareket edeceksiniz.</p>
+        <p>Eli kanlı civcivler sizi bıçaklamak üzere saldırıya kalkışacak. Bu kalkışmaları başarıyla geri püskürtmelisiniz.</p>
+        <p>Elinizin altındaki fare sizin silahınız; ateş ettiğiniz yöne doğru merminiz gider.</p>
+        <p>10 level vardır. 3. levelden itibaren küçük civcivlerden sonra anneleri intikam için sizi doğramaya gelecek; bunu da püskürtmelisiniz.</p>
+        <button id="infoafter" class="btn btn-primary btn-large">Anladım, Oyuna Başlayabilirim</button>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="startscreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+      <div class="overlay-content">
+        <h2 id="startTitle">Koçepe</h2>
+        <p class="subtitle">Hayatta kal, yükselt, zafer kazan</p>
+        <button id="startbutton" class="btn btn-primary btn-large btn-icon">
+          <span>Oyuna Başla</span>
+          <span aria-hidden="true">▶</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Upgrade Menu -->
+    <div id="upgrademenu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle">
+      <div class="overlay-content">
+        <h2 id="upgradeTitle">Seviye Tamamlandı!</h2>
+        <p class="upgrade-subtitle">Bir güçlendirme seç:</p>
+        <div class="upgrade-options">
+          <button class="upgrade-btn" data-upg="1">
+            <span class="upgrade-icon">✦</span>
+            <div class="upgrade-text">
+              <span>Mermi Sayısını Artır</span>
+              <span class="upgrade-desc">Aynı anda daha fazla mermi atarsınız</span>
+            </div>
+          </button>
+          <button class="upgrade-btn" data-upg="2">
+            <span class="upgrade-icon">⚡</span>
+            <div class="upgrade-text">
+              <span>Karakter Hızını Artır</span>
+              <span class="upgrade-desc">Daha hızlı hareket edersiniz</span>
+            </div>
+          </button>
+          <button class="upgrade-btn" data-upg="3">
+            <span class="upgrade-icon">🚀</span>
+            <div class="upgrade-text">
+              <span>Mermi Hızını Artır</span>
+              <span class="upgrade-desc">Mermileriniz daha hızlı uçar</span>
+            </div>
+          </button>
+          <button class="upgrade-btn" data-upg="4">
+            <span class="upgrade-icon">♥</span>
+            <div class="upgrade-text">
+              <span>Maksimum Canı Artır</span>
+              <span class="upgrade-desc">Daha fazla darbe dayanırsınız</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverScreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+      <div class="overlay-content">
+        <h2 id="gameOverTitle">Oyun Bitti</h2>
+        <div class="final-score" id="finalScore">0</div>
+        <p class="final-level">Ulaşılan Seviye: <span id="finalLevel">1</span></p>
+        <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
+          <button id="restartBtn" class="btn btn-primary btn-large">Yeniden Oyna</button>
+          <button id="menuBtn" class="btn btn-secondary btn-large">Ana Menü</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- canvas kismi -->
-  <canvas id="gamecanvas" width="800" height="600"></canvas>
-<audio id="bgAudio" src="sounds/arkaplan.wav" loop preload="auto"></audio>
+  <audio id="bgAudio" src="sounds/arkaplan.wav" loop preload="auto"></audio>
   <script src="game.js"></script>
 </body>
 </html>
