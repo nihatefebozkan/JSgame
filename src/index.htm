@@ -59,6 +59,24 @@
       <div id="countdownNumber" aria-live="assertive">3</div>
     </div>
 
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="loadingTitle">
+      <div class="overlay-content">
+        <h2 id="loadingTitle">Görseller Yükleniyor</h2>
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p id="loadingProgress" class="loading-progress">0 / 3</p>
+      </div>
+    </div>
+
+    <!-- Error Overlay -->
+    <div id="errorOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="errorTitle">
+      <div class="overlay-content">
+        <h2 id="errorTitle">Yükleme Hatası</h2>
+        <p id="errorMessage">Görseller yüklenemedi. Lütfen internet bağlantınızı kontrol edip sayfayı yenileyin.</p>
+        <button id="retryBtn" class="btn btn-primary btn-large">Tekrar Dene</button>
+      </div>
+    </div>
+
     <!-- Info Screen -->
     <div id="infoScreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
       <div class="overlay-content">
@@ -107,7 +125,7 @@
             <span class="upgrade-icon">🚀</span>
             <div class="upgrade-text">
               <span>Mermi Hızını Artır</span>
-              <span class="upgrade-desc">Mermileriniz daha hızlı uçar</span>
+              <span class="upgrade-desc">Mermeleriniz daha hızlı uçar</span>
             </div>
           </button>
           <button class="upgrade-btn" data-upg="4">

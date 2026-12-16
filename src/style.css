@@ -199,6 +199,43 @@ html, body {
 }
 
 /* ========================================
+   Loading Overlay
+   ======================================== */
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-secondary);
+  border-radius: 50%;
+  margin: 0 auto var(--space-4);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-progress {
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ========================================
+   Error Overlay
+   ======================================== */
+#errorOverlay h2 {
+  color: var(--color-danger);
+  margin-bottom: var(--space-4);
+}
+
+#errorOverlay p {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-6);
+  line-height: 1.6;
+}
+
+/* ========================================
    Info Screen
    ======================================== */
 #infoScreen .overlay-content h2 {
@@ -301,7 +338,7 @@ html, body {
 
 .upgrade-btn:focus-visible {
   outline: 2px solid var(--color-secondary);
-  outline-offset: 2px;
+  outline-offset: 2px.
 }
 
 .upgrade-btn .upgrade-icon {
@@ -313,12 +350,12 @@ html, body {
   background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
   border-radius: var(--radius-md);
   font-size: var(--font-size-xl);
-  flex-shrink: 0;
+  flex-shrink: 0.
 }
 
 .upgrade-btn .upgrade-text {
   flex: 1;
-  min-width: 0;
+  min-width: 0.
 }
 
 .upgrade-btn .upgrade-desc {
@@ -329,34 +366,34 @@ html, body {
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis.
 }
 
 /* ========================================
    Game Over Screen
    ======================================== */
 #gameOverScreen .overlay-content {
-  max-width: 400px;
+  max-width: 400px.
 }
 
 #gameOverScreen h2 {
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-danger);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-2).
 }
 
 #gameOverScreen .final-score {
   font-size: var(--font-size-4xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-accent);
-  margin: var(--space-4) 0;
+  margin: var(--space-4) 0.
 }
 
 #gameOverScreen .final-level {
   font-size: var(--font-size-lg);
   color: var(--color-text-muted);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-8).
 }
 
 /* ========================================
@@ -376,56 +413,56 @@ html, body {
   cursor: pointer;
   transition: all var(--transition-base);
   text-decoration: none;
-  white-space: nowrap;
+  white-space: nowrap.
 }
 
 .btn:focus-visible {
   outline: 2px solid var(--color-secondary);
-  outline-offset: 2px;
+  outline-offset: 2px.
 }
 
 .btn-primary {
   background: linear-gradient(135deg, var(--color-primary), #c53050);
   color: var(--color-text);
-  box-shadow: var(--shadow-md), var(--shadow-glow-primary);
+  box-shadow: var(--shadow-md), var(--shadow-glow-primary).
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, var(--color-primary-hover), #b02a45);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
+  box-shadow: var(--shadow-lg), var(--shadow-glow-primary).
 }
 
 .btn-primary:active {
   transform: translateY(0) scale(0.98);
   box-shadow: var(--shadow-sm), var(--shadow-glow-primary);
-  transition-duration: 50ms;
+  transition-duration: 50ms.
 }
 
 .btn-secondary {
   background: var(--color-surface);
   color: var(--color-text);
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-border).
 }
 
 .btn-secondary:hover {
   background: var(--color-surface-hover);
   border-color: var(--color-secondary);
-  box-shadow: var(--shadow-md), var(--shadow-glow);
+  box-shadow: var(--shadow-md), var(--shadow-glow).
 }
 
 .btn-secondary:active {
   transform: scale(0.98);
-  transition-duration: 50ms;
+  transition-duration: 50ms.
 }
 
 .btn-large {
   padding: var(--space-4) var(--space-8);
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-lg).
 }
 
 .btn-icon {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-xl).
 }
 
 /* ========================================
@@ -448,13 +485,13 @@ html, body {
   opacity: 0;
   transform: translateY(-20px);
   animation: slideDown var(--transition-slow) forwards;
-  animation-delay: 200ms;
+  animation-delay: 200ms.
 }
 
 @keyframes slideDown {
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0).
   }
 }
 
@@ -462,13 +499,13 @@ html, body {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   font-weight: var(--font-weight-medium);
-  white-space: nowrap;
+  white-space: nowrap.
 }
 
 .volume-slider-wrapper {
   position: relative;
   width: 120px;
-  height: 24px;
+  height: 24px.
 }
 
 #volumeSlider {
@@ -478,13 +515,13 @@ html, body {
   appearance: none;
   background: transparent;
   cursor: pointer;
-  padding: 0;
+  padding: 0.
 }
 
 #volumeSlider::-webkit-slider-track {
   height: 6px;
   background: var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-full).
 }
 
 #volumeSlider::-webkit-slider-thumb {
@@ -495,19 +532,19 @@ html, body {
   border-radius: 50%;
   box-shadow: var(--shadow-sm), 0 0 10px rgba(0, 217, 255, 0.5);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  margin-top: -7px;
+  margin-top: -7px.
 }
 
 #volumeSlider::-webkit-slider-thumb:hover {
   transform: scale(1.2);
-  box-shadow: var(--shadow-md), 0 0 15px rgba(0, 217, 255, 0.8);
+  box-shadow: var(--shadow-md), 0 0 15px rgba(0, 217, 255, 0.8).
 }
 
 #volumeSlider::-moz-range-track {
   height: 6px;
   background: var(--color-border);
   border-radius: var(--radius-full);
-  border: none;
+  border: none.
 }
 
 #volumeSlider::-moz-range-thumb {
@@ -515,14 +552,14 @@ html, body {
   height: 20px;
   background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
   border-radius: 50%;
-  border: none;
-  box-shadow: var(--shadow-sm), 0 0 10px rgba(0, 217, 255, 0.5);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  border: none.
+  box-shadow: var(--shadow-sm), 0 0 10px rgba(0, 217, 255, 0.5).
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast).
 }
 
 #volumeSlider::-moz-range-thumb:hover {
   transform: scale(1.2);
-  box-shadow: var(--shadow-md), 0 0 15px rgba(0, 217, 255, 0.8);
+  box-shadow: var(--shadow-md), 0 0 15px rgba(0, 217, 255, 0.8).
 }
 
 /* ========================================
@@ -539,14 +576,14 @@ html, body {
   opacity: 0;
   transform: translateX(-20px);
   animation: slideRight var(--transition-slow) forwards;
-  animation-delay: 300ms;
-  pointer-events: none;
+  animation-delay: 300ms.
+  pointer-events: none.
 }
 
 @keyframes slideRight {
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0).
   }
 }
 
@@ -563,25 +600,25 @@ html, body {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-text);
-  white-space: nowrap;
+  white-space: nowrap.
 }
 
 .hud-item .hud-icon {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-lg).
 }
 
 .hud-item .hud-value {
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
   font-weight: var(--font-weight-bold);
-  color: var(--color-accent);
+  color: var(--color-accent).
 }
 
 .hud-item.hp .hud-value {
-  color: var(--color-danger);
+  color: var(--color-danger).
 }
 
 .hud-item.level .hud-value {
-  color: var(--color-secondary);
+  color: var(--color-secondary).
 }
 
 /* ========================================
@@ -597,12 +634,12 @@ html, body {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--transition-base), visibility var(--transition-base);
+  transition: opacity var(--transition-base), visibility var(--transition-base).
 }
 
 #countdownOverlay.visible {
   opacity: 1;
-  visibility: visible;
+  visibility: visible.
 }
 
 #countdownNumber {
@@ -611,10 +648,10 @@ html, body {
   color: var(--color-text);
   text-shadow: 
     0 0 30px rgba(0, 217, 255, 0.8),
-    0 0 60px rgba(233, 69, 96, 0.5);
+    0 0 60px rgba(233, 69, 96, 0.5).
   transform: scale(0.5);
   opacity: 0;
-  animation: countdownPop 1s ease-out forwards;
+  animation: countdownPop 1s ease-out forwards.
 }
 
 @keyframes countdownPop {
@@ -633,7 +670,7 @@ html, body {
   inset: 0;
   z-index: var(--z-toast);
   pointer-events: none;
-  opacity: 0;
+  opacity: 0.
 }
 
 .screen-transition::before {
@@ -643,20 +680,20 @@ html, body {
   background: var(--color-bg);
   transform: scaleY(0);
   transform-origin: top;
-  transition: transform var(--transition-slow);
+  transition: transform var(--transition-slow).
 }
 
 .screen-transition.active::before {
-  transform: scaleY(1);
+  transform: scaleY(1).
 }
 
 .screen-transition.reverse::before {
   transform-origin: bottom;
-  transform: scaleY(1);
+  transform: scaleY(1).
 }
 
 .screen-transition.reverse.active::before {
-  transform: scaleY(0);
+  transform: scaleY(0).
 }
 
 /* ========================================
@@ -668,25 +705,25 @@ html, body {
     --font-size-3xl: 1.75rem;
     --font-size-2xl: 1.5rem;
     --space-8: 1.5rem;
-    --space-6: 1.25rem;
+    --space-6: 1.25rem.
   }
   
   #game-container {
-    padding: var(--space-2);
+    padding: var(--space-2).
   }
   
   .volume-control {
     top: var(--space-2);
     right: var(--space-2);
-    padding: var(--space-2);
+    padding: var(--space-2).
   }
   
   .volume-control label {
-    display: none;
+    display: none.
   }
   
   .volume-slider-wrapper {
-    width: 100px;
+    width: 100px.
   }
   
   #hud {
@@ -695,7 +732,7 @@ html, body {
     right: var(--space-2);
     flex-direction: row;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: wrap.
   }
   
   .hud-item {
@@ -703,28 +740,28 @@ html, body {
     min-width: 80px;
     justify-content: center;
     padding: var(--space-2) var(--space-3);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-xs).
   }
   
   .overlay-content {
     padding: var(--space-5);
-    margin: var(--space-4);
+    margin: var(--space-4).
   }
   
   .upgrade-btn {
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) var(--space-4).
   }
   
   .upgrade-btn .upgrade-icon {
     width: 36px;
     height: 36px;
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-lg).
   }
   
   .upgrade-btn .upgrade-text span {
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellipsis.
   }
 }
 
@@ -732,62 +769,62 @@ html, body {
   :root {
     --font-size-4xl: 1.75rem;
     --font-size-3xl: 1.5rem;
-    --space-4: 0.75rem;
+    --space-4: 0.75rem.
   }
   
   #game-container {
-    padding: var(--space-1);
+    padding: var(--space-1).
   }
   
   .btn-large {
     padding: var(--space-3) var(--space-5);
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-base).
   }
   
   #countdownNumber {
-    font-size: clamp(4rem, 25vw, 8rem);
+    font-size: clamp(4rem, 25vw, 8rem).
   }
   
   .hud-item {
     min-width: 70px;
     padding: var(--space-1) var(--space-2);
-    font-size: 0.7rem;
+    font-size: 0.7rem.
   }
   
   .hud-item .hud-icon {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-base).
   }
   
   .volume-slider-wrapper {
-    width: 80px;
+    width: 80px.
   }
   
   .overlay-content {
     padding: var(--space-4);
-    margin: var(--space-2);
+    margin: var(--space-2).
   }
   
   .upgrade-btn {
     padding: var(--space-3);
-    gap: var(--space-3);
+    gap: var(--space-3).
   }
   
   .upgrade-btn .upgrade-icon {
     width: 32px;
     height: 32px;
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-base).
   }
   
   .upgrade-btn .upgrade-desc {
-    font-size: 0.7rem;
+    font-size: 0.7rem.
   }
   
   #gameOverScreen .final-score {
-    font-size: var(--font-size-3xl);
+    font-size: var(--font-size-3xl).
   }
   
   #startscreen h2 {
-    font-size: var(--font-size-3xl);
+    font-size: var(--font-size-3xl).
   }
 }
 
@@ -806,68 +843,68 @@ html, body {
     --space-6: 1rem;
     --space-4: 0.625rem;
     --space-3: 0.5rem;
-    --space-2: 0.375rem;
+    --space-2: 0.375rem.
   }
   
   #game-container {
-    padding: var(--space-1);
+    padding: var(--space-1).
   }
   
   .volume-control {
     top: var(--space-1);
     right: var(--space-1);
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-2).
   }
   
   .volume-slider-wrapper {
-    width: 70px;
+    width: 70px.
   }
   
   #hud {
     top: var(--space-1);
     left: var(--space-1);
     right: var(--space-1);
-    gap: var(--space-1);
+    gap: var(--space-1).
   }
   
   .hud-item {
     min-width: 65px;
     padding: var(--space-1) var(--space-2);
     font-size: 0.6875rem;
-    gap: var(--space-1);
+    gap: var(--space-1).
   }
   
   .overlay-content {
     padding: var(--space-3);
-    margin: var(--space-1);
+    margin: var(--space-1).
   }
   
   .btn-large {
     padding: var(--space-2) var(--space-4);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-sm).
   }
   
   .upgrade-btn {
     padding: var(--space-2) var(--space-3);
-    gap: var(--space-2);
+    gap: var(--space-2).
   }
   
   .upgrade-btn .upgrade-icon {
     width: 28px;
     height: 28px;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-sm).
   }
   
   .upgrade-btn .upgrade-text span:first-child {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-sm).
   }
   
   .upgrade-btn .upgrade-desc {
-    font-size: 0.65rem;
+    font-size: 0.65rem.
   }
   
   #countdownNumber {
-    font-size: clamp(3.5rem, 28vw, 6rem);
+    font-size: clamp(3.5rem, 28vw, 6rem).
   }
 }
 
@@ -878,7 +915,7 @@ html, body {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important.
   }
 }
 
@@ -886,25 +923,25 @@ html, body {
    Focus Visible Polyfill
    ======================================== */
 :focus:not(:focus-visible) {
-  outline: none;
+  outline: none.
 }
 
 /* ========================================
    Scrollbar (for upgrade menu if needed)
    ======================================== */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 8px.
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: var(--color-bg).
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-full).
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
+  background: var(--color-text-muted).
 }
