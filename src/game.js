@@ -14,6 +14,11 @@ const screenTransition = document.getElementById('screenTransition');
 const countdownOverlay = document.getElementById('countdownOverlay');
 const countdownNumber = document.getElementById('countdownNumber');
 const volumeSlider = document.getElementById('volumeSlider');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingProgress = document.getElementById('loadingProgress');
+const errorOverlay = document.getElementById('errorOverlay');
+const errorMessage = document.getElementById('errorMessage');
+const retryBtn = document.getElementById('retryBtn');
 
 // HUD elements
 const hudScore = document.getElementById('hudScore');
@@ -71,9 +76,71 @@ const player = {
 };
 
 // --- görseller ---
-const playerImg = new Image(); playerImg.src = 'karakter.png';
-const enemyImg = new Image(); enemyImg.src = 'dusmans.png';
-const bossImg = new Image(); bossImg.src = 'boss.png';
+const playerImg = new Image();
+const enemyImg = new Image();
+const bossImg = new Image();
+
+// Görsel yükleme state'i
+let imagesLoaded = 0;
+const totalImages = 3;
+let imagesLoadError = false;
+let imagesReadyPromise = null;
+let imagesReadyResolve = null;
+
+function createImagesReadyPromise() {
+  imagesReadyPromise = new Promise((resolve) => {
+    imagesReadyResolve = resolve;
+  });
+  return imagesReadyPromise;
+}
+
+// Sayfa yüklendiğinde görselleri yüklemeye başla
+let initialLoadPromise = null;
+
+function loadImages() {
+  imagesLoaded = 0;
+  imagesLoadError = false;
+  createImagesReadyPromise();
+  
+  showOverlay(loadingOverlay);
+  updateLoadingProgress();
+  
+  const imageConfigs = [
+    { img: playerImg, src: 'karakter.png', name: 'player' },
+    { img: enemyImg, src: 'dusmans.png', name: 'enemy' },
+    { img: bossImg, src: 'boss.png', name: 'boss' }
+  ];
+  
+  imageConfigs.forEach(({ img, src, name }) => {
+    img.onload = () => {
+      imagesLoaded++;
+      updateLoadingProgress();
+      if (imagesLoaded === totalImages) {
+        hideOverlay(loadingOverlay);
+        if (imagesReadyResolve) imagesReadyResolve();
+      }
+    };
+    img.onerror = () => {
+      imagesLoadError = true;
+      hideOverlay(loadingOverlay);
+      errorMessage.textContent = `"${name}" görseli yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.`;
+      showOverlay(errorOverlay);
+      if (imagesReadyResolve) imagesReadyResolve(); // Hata durumunda da resolve et, ama error flag'i setli
+    };
+    img.src = src;
+  });
+  
+  return imagesReadyPromise;
+}
+
+function updateLoadingProgress() {
+  loadingProgress.textContent = `${imagesLoaded} / ${totalImages}`;
+}
+
+function retryLoadImages() {
+  hideOverlay(errorOverlay);
+  loadImages();
+}
 
 // --- Screen Transition Helper ---
 function playTransition(reverse = false) {
@@ -130,7 +197,15 @@ infoafter.addEventListener('click', async () => {
 });
 
 // --- Start Game ---
-startbutton.addEventListener('click', async () => {
+async function startGame() {
+  // Görsellerin yüklenmesini bekle
+  await initialLoadPromise;
+  
+  if (imagesLoadError) {
+    showOverlay(errorOverlay);
+    return;
+  }
+  
   await playTransition();
   hideOverlay(startscreen);
   endTransition(true);
@@ -162,7 +237,9 @@ startbutton.addEventListener('click', async () => {
   }, 1000);
   
   requestAnimationFrame(oyundongusu);
-});
+}
+
+startbutton.addEventListener('click', startGame);
 
 // --- Volume Control ---
 window.addEventListener('DOMContentLoaded', () => {
@@ -175,6 +252,9 @@ window.addEventListener('DOMContentLoaded', () => {
   volumeSlider.addEventListener('input', () => {
     bgAudio.volume = volumeSlider.value;
   });
+  
+  // Görselleri yüklemeye başla
+  initialLoadPromise = loadImages();
 });
 
 // --- Upgrade Menu Buttons ---
@@ -229,6 +309,9 @@ menuBtn.addEventListener('click', async () => {
   endTransition();
   resetGameState();
 });
+
+// Retry button for image load error
+retryBtn.addEventListener('click', retryLoadImages);
 
 // --- Input Listeners ---
 canvas.addEventListener('click', e => {
