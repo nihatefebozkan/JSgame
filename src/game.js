@@ -121,6 +121,55 @@ function hideCountdown() {
   countdownOverlay.classList.remove('visible');
 }
 
+// --- Pause/Resume Logic ---
+function pauseGame() {
+  // Only pause if game has started, not already paused, not in countdown, and not game over
+  if (!oyunabasladimi || oyundurdumu || countdownactive || gameOver) return;
+  oyundurdumu = true;
+  bgAudio.pause();
+}
+
+function resumeGame() {
+  // Only resume if game has started, is paused, not in countdown, and not game over
+  if (!oyunabasladimi || !oyundurdumu || countdownactive || gameOver) return;
+  oyundurdumu = false;
+  bitissuresi = performance.now(); // Reset timestamp to avoid large dt jump
+  bgAudio.play().catch(() => {});
+}
+
+// --- Visibility & Page Lifecycle Event Listeners ---
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseGame();
+  } else {
+    // Tab became visible - game can be resumed by user interaction
+    // We don't auto-resume; user must click or press Space
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  pauseGame();
+});
+
+window.addEventListener('pageshow', () => {
+  // Page shown (e.g., from bfcache) - game can be resumed by user interaction
+  // We don't auto-resume; user must click or press Space
+});
+
+// Allow resuming with click on canvas or Space key when game is paused due to visibility
+canvas.addEventListener('click', () => {
+  if (oyunabasladimi && oyundurdumu && !countdownactive && !gameOver) {
+    resumeGame();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && oyunabasladimi && oyundurdumu && !countdownactive && !gameOver) {
+    e.preventDefault();
+    resumeGame();
+  }
+});
+
 // --- Info Screen to Start Screen ---
 infoafter.addEventListener('click', async () => {
   await playTransition();
