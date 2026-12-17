@@ -102,7 +102,6 @@ function loadImages() {
   imagesLoadError = false;
   createImagesReadyPromise();
   
-  showOverlay(loadingOverlay);
   updateLoadingProgress();
   
   const imageConfigs = [
@@ -116,15 +115,12 @@ function loadImages() {
       imagesLoaded++;
       updateLoadingProgress();
       if (imagesLoaded === totalImages) {
-        hideOverlay(loadingOverlay);
         if (imagesReadyResolve) imagesReadyResolve();
       }
     };
     img.onerror = () => {
       imagesLoadError = true;
-      hideOverlay(loadingOverlay);
       errorMessage.textContent = `"${name}" görseli yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.`;
-      showOverlay(errorOverlay);
       if (imagesReadyResolve) imagesReadyResolve(); // Hata durumunda da resolve et, ama error flag'i setli
     };
     img.src = src;
@@ -247,8 +243,13 @@ infoafter.addEventListener('click', async () => {
 
 // --- Start Game ---
 async function startGame() {
+  // Show loading overlay while waiting for images
+  showOverlay(loadingOverlay);
+  
   // Görsellerin yüklenmesini bekle
   await initialLoadPromise;
+  
+  hideOverlay(loadingOverlay);
   
   if (imagesLoadError) {
     showOverlay(errorOverlay);
@@ -306,6 +307,9 @@ volumeSlider.addEventListener('input', () => {
 
 // Görselleri yüklemeye başla
 initialLoadPromise = loadImages();
+
+// Show initial info screen
+showOverlay(infoScreen);
 
 // --- Upgrade Menu Buttons ---
 upgrademenu.querySelectorAll('button[data-upg]').forEach(btn => {
