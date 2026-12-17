@@ -296,6 +296,8 @@ window.addEventListener('DOMContentLoaded', () => {
   
   document.body.addEventListener('click', () => {
     if (bgAudio.paused) bgAudio.play().catch(() => {});
+    // shootSound için de autoplay kilidini aç
+    shootSound.play().catch(() => {});
   }, { once: true });
   
   volumeSlider.addEventListener('input', () => {
@@ -379,7 +381,7 @@ canvas.addEventListener('click', e => {
   player.vx = dx / len * bullet_speed;
   player.vy = dy / len * bullet_speed;
   shootSound.currentTime = 0;
-  shootSound.play();
+  shootSound.play().catch(() => {});
   for (let i = 0; i < upgradesayaci; i++) {
     const angle = Math.atan2(dy, dx) + (i - (upgradesayaci - 1) / 2) * 0.2;
     bullets.push({
