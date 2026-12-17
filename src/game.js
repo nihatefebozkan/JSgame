@@ -294,13 +294,10 @@ async function startGame() {
       countdownactive = false;
       oyundurdumu = false;
       hideCountdown();
+      requestAnimationFrame(oyundongusu);
     }
   }, 1000);
-  
-  requestAnimationFrame(oyundongusu);
 }
-
-startbutton.addEventListener('click', startGame);
 
 // --- Volume Control & Initial Load ---
 // Script is at end of body, so DOM is ready. No need for DOMContentLoaded.
@@ -354,6 +351,7 @@ upgrademenu.querySelectorAll('button[data-upg]').forEach(btn => {
         countdownactive = false;
         oyundurdumu = false;
         hideCountdown();
+        requestAnimationFrame(oyundongusu);
       }
     }, 1000);
   });
@@ -703,10 +701,9 @@ function restartGame() {
       countdownactive = false;
       oyundurdumu = false;
       hideCountdown();
+      requestAnimationFrame(oyundongusu);
     }
   }, 1000);
-  
-  requestAnimationFrame(oyundongusu);
 }
 
 function resetGameState() {
