@@ -406,7 +406,7 @@ document.addEventListener('keydown', e => {
 
 // --- Game Loop ---
 function oyundongusu(ts) {
-  if (!oyunabasladimi) return;
+  if (oyundurdumu || !oyunabasladimi) return;
   const dt = ts - bitissuresi;
   bitissuresi = ts;
   update(dt);
