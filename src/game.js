@@ -99,14 +99,7 @@ function loadImages() {
   
   const promises = imageConfigs.map(({ img, src, name }) => {
     return new Promise((resolve, reject) => {
-      // Eğer görsel zaten yüklüyse (cached), hemen resolve et
-      if (img.complete && img.naturalWidth !== 0) {
-        imagesLoaded++;
-        updateLoadingProgress();
-        resolve();
-        return;
-      }
-      
+      // Handler'ları ÖNCE tanımla (cached görsellerde onload senkron tetiklenebilir)
       img.onload = () => {
         // Boş/geçersiz görsel kontrolü (0x0 piksel)
         if (img.naturalWidth === 0) {
@@ -124,7 +117,19 @@ function loadImages() {
         errorMessage.textContent = `"${name}" görseli yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.`;
         reject(new Error(`Failed to load: ${name}`));
       };
+      
+      // Eğer görsel zaten yüklüyse (cached), onload yukarıda tetiklenmiş olabilir
+      // complete kontrolü src atamadan SONRA yapılmalı
       img.src = src;
+      
+      // src atandıktan sonra cached kontrolü
+      if (img.complete && img.naturalWidth !== 0) {
+        // onload zaten tetiklenmiş olabilir, ama guarantee için burada da resolve et
+        // (onload'da zaten resolve edildiği için bu satıra gelmez, gelirse ikinci resolve harmless)
+        imagesLoaded++;
+        updateLoadingProgress();
+        resolve();
+      }
     });
   });
   
