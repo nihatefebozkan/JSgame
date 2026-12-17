@@ -84,24 +84,11 @@ const bossImg = new Image();
 let imagesLoaded = 0;
 const totalImages = 3;
 let imagesLoadError = false;
-let imagesReadyPromise = null;
-let imagesReadyResolve = null;
-
-function createImagesReadyPromise() {
-  imagesReadyPromise = new Promise((resolve) => {
-    imagesReadyResolve = resolve;
-  });
-  return imagesReadyPromise;
-}
-
-// Sayfa yüklendiğinde görselleri yüklemeye başla
 let initialLoadPromise = null;
 
 function loadImages() {
   imagesLoaded = 0;
   imagesLoadError = false;
-  createImagesReadyPromise();
-  
   updateLoadingProgress();
   
   const imageConfigs = [
@@ -110,23 +97,31 @@ function loadImages() {
     { img: bossImg, src: 'boss.png', name: 'boss' }
   ];
   
-  imageConfigs.forEach(({ img, src, name }) => {
-    img.onload = () => {
-      imagesLoaded++;
-      updateLoadingProgress();
-      if (imagesLoaded === totalImages) {
-        if (imagesReadyResolve) imagesReadyResolve();
+  const promises = imageConfigs.map(({ img, src, name }) => {
+    return new Promise((resolve) => {
+      // Eğer görsel zaten yüklüyse (cached), hemen resolve et
+      if (img.complete && img.naturalWidth !== 0) {
+        imagesLoaded++;
+        updateLoadingProgress();
+        resolve();
+        return;
       }
-    };
-    img.onerror = () => {
-      imagesLoadError = true;
-      errorMessage.textContent = `"${name}" görseli yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.`;
-      if (imagesReadyResolve) imagesReadyResolve(); // Hata durumunda da resolve et, ama error flag'i setli
-    };
-    img.src = src;
+      
+      img.onload = () => {
+        imagesLoaded++;
+        updateLoadingProgress();
+        resolve();
+      };
+      img.onerror = () => {
+        imagesLoadError = true;
+        errorMessage.textContent = `"${name}" görseli yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.`;
+        resolve(); // Hata durumunda da resolve et, error flag'i ile kontrol edilecek
+      };
+      img.src = src;
+    });
   });
   
-  return imagesReadyPromise;
+  return Promise.all(promises);
 }
 
 function updateLoadingProgress() {
