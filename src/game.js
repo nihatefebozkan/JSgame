@@ -135,7 +135,7 @@ function updateLoadingProgress() {
 
 function retryLoadImages() {
   hideOverlay(errorOverlay);
-  loadImages();
+  initialLoadPromise = loadImages();
 }
 
 // --- Screen Transition Helper ---
