@@ -290,23 +290,22 @@ async function startGame() {
 
 startbutton.addEventListener('click', startGame);
 
-// --- Volume Control ---
-window.addEventListener('DOMContentLoaded', () => {
+// --- Volume Control & Initial Load ---
+// Script is at end of body, so DOM is ready. No need for DOMContentLoaded.
+bgAudio.volume = volumeSlider.value;
+
+document.body.addEventListener('click', () => {
+  if (bgAudio.paused) bgAudio.play().catch(() => {});
+  // shootSound için de autoplay kilidini aç
+  shootSound.play().catch(() => {});
+}, { once: true });
+
+volumeSlider.addEventListener('input', () => {
   bgAudio.volume = volumeSlider.value;
-  
-  document.body.addEventListener('click', () => {
-    if (bgAudio.paused) bgAudio.play().catch(() => {});
-    // shootSound için de autoplay kilidini aç
-    shootSound.play().catch(() => {});
-  }, { once: true });
-  
-  volumeSlider.addEventListener('input', () => {
-    bgAudio.volume = volumeSlider.value;
-  });
-  
-  // Görselleri yüklemeye başla
-  initialLoadPromise = loadImages();
 });
+
+// Görselleri yüklemeye başla
+initialLoadPromise = loadImages();
 
 // --- Upgrade Menu Buttons ---
 upgrademenu.querySelectorAll('button[data-upg]').forEach(btn => {
