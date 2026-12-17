@@ -98,7 +98,7 @@ function loadImages() {
   ];
   
   const promises = imageConfigs.map(({ img, src, name }) => {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       // Eğer görsel zaten yüklüyse (cached), hemen resolve et
       if (img.complete && img.naturalWidth !== 0) {
         imagesLoaded++;
@@ -108,6 +108,13 @@ function loadImages() {
       }
       
       img.onload = () => {
+        // Boş/geçersiz görsel kontrolü (0x0 piksel)
+        if (img.naturalWidth === 0) {
+          imagesLoadError = true;
+          errorMessage.textContent = `"${name}" görseli geçersiz (boş dosya). Lütfen sayfayı yenileyin.`;
+          reject(new Error(`Invalid image: ${name}`));
+          return;
+        }
         imagesLoaded++;
         updateLoadingProgress();
         resolve();
@@ -115,7 +122,7 @@ function loadImages() {
       img.onerror = () => {
         imagesLoadError = true;
         errorMessage.textContent = `"${name}" görseli yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.`;
-        resolve(); // Hata durumunda da resolve et, error flag'i ile kontrol edilecek
+        reject(new Error(`Failed to load: ${name}`));
       };
       img.src = src;
     });
@@ -241,8 +248,12 @@ async function startGame() {
   // Show loading overlay while waiting for images
   showOverlay(loadingOverlay);
   
-  // Görsellerin yüklenmesini bekle
-  await initialLoadPromise;
+  try {
+    // Görsellerin yüklenmesini bekle
+    await initialLoadPromise;
+  } catch (e) {
+    // loadImages reject etti (hata zaten imagesLoadError'a işlendi)
+  }
   
   hideOverlay(loadingOverlay);
   
