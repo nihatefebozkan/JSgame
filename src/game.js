@@ -1,5 +1,6 @@
 const canvas = document.getElementById('gamecanvas');
 const ctx = canvas.getContext('2d');
+const canvasWrapper = document.getElementById('canvas-wrapper');
 const startscreen = document.getElementById('startscreen');
 const startbutton = document.getElementById('startbutton');
 const upgrademenu = document.getElementById('upgrademenu');
@@ -36,6 +37,18 @@ let countdownactive = false;
 let countdowncalue = 3;
 let countdowntimer = 0;
 
+// Base game dimensions (design resolution)
+const BASE_WIDTH = 800;
+const BASE_HEIGHT = 600;
+
+// Current game dimensions (drawing buffer size)
+let gameWidth = BASE_WIDTH;
+let gameHeight = BASE_HEIGHT;
+
+// Scale factors from base to current
+let scaleX = 1;
+let scaleY = 1;
+
 const player_size = 48;
 let player_speed = 200;
 let bullet_speed = 500;
@@ -66,8 +79,8 @@ const enemies = [];
 const bossmermi = [];
 
 const player = {
-  x: canvas.width / 2 - player_size / 2,
-  y: canvas.height - player_size - 10,
+  x: gameWidth / 2 - player_size / 2,
+  y: gameHeight - player_size - 10,
   width: player_size,
   height: player_size,
   health: playeremaxcan,
@@ -144,6 +157,96 @@ function retryLoadImages() {
   hideOverlay(errorOverlay);
   initialLoadPromise = loadImages();
 }
+
+// --- Responsive Canvas Handling ---
+function resizeCanvas() {
+  const rect = canvasWrapper.getBoundingClientRect();
+  const newWidth = Math.round(rect.width);
+  const newHeight = Math.round(rect.height);
+  
+  // Only resize if dimensions actually changed
+  if (newWidth === gameWidth && newHeight === gameHeight) return;
+  
+  const oldWidth = gameWidth;
+  const oldHeight = gameHeight;
+  
+  gameWidth = newWidth;
+  gameHeight = newHeight;
+  
+  // Update canvas drawing buffer
+  canvas.width = gameWidth;
+  canvas.height = gameHeight;
+  
+  // Update scale factors
+  scaleX = gameWidth / BASE_WIDTH;
+  scaleY = gameHeight / BASE_HEIGHT;
+  
+  // Scale all game objects
+  scaleGameObjects(oldWidth, oldHeight);
+}
+
+function scaleGameObjects(oldWidth, oldHeight) {
+  if (oldWidth === 0 || oldHeight === 0) return;
+  
+  const scaleXFactor = gameWidth / oldWidth;
+  const scaleYFactor = gameHeight / oldHeight;
+  
+  // Scale player
+  player.x *= scaleXFactor;
+  player.y *= scaleYFactor;
+  player.width = Math.round(player_size * scaleXFactor);
+  player.height = Math.round(player_size * scaleYFactor);
+  
+  // Scale bullets
+  bullets.forEach(b => {
+    b.x *= scaleXFactor;
+    b.y *= scaleYFactor;
+    b.width = Math.round(10 * scaleXFactor);
+    b.height = Math.round(10 * scaleYFactor);
+    b.vx *= scaleXFactor;
+    b.vy *= scaleYFactor;
+  });
+  
+  // Scale enemies
+  enemies.forEach(e => {
+    e.x *= scaleXFactor;
+    e.y *= scaleYFactor;
+    e.width = Math.round(player_size * scaleXFactor);
+    e.height = Math.round(player_size * scaleYFactor);
+  });
+  
+  // Scale boss
+  if (boss) {
+    boss.x *= scaleXFactor;
+    boss.y *= scaleYFactor;
+    boss.width = Math.round((boss_size_base + level * 2) * scaleXFactor);
+    boss.height = Math.round((boss_size_base + level * 2) * scaleYFactor);
+  }
+  
+  // Scale boss bullets
+  bossmermi.forEach(b => {
+    b.x *= scaleXFactor;
+    b.y *= scaleYFactor;
+    b.width = Math.round(10 * scaleXFactor);
+    b.height = Math.round(10 * scaleYFactor);
+    b.vx *= scaleXFactor;
+    b.vy *= scaleYFactor;
+  });
+}
+
+// Initialize ResizeObserver
+const resizeObserver = new ResizeObserver(entries => {
+  for (const entry of entries) {
+    if (entry.target === canvasWrapper) {
+      resizeCanvas();
+    }
+  }
+});
+
+resizeObserver.observe(canvasWrapper);
+
+// Initial resize
+resizeCanvas();
 
 // --- Screen Transition Helper ---
 function playTransition(reverse = false) {
@@ -380,29 +483,31 @@ retryBtn.addEventListener('click', retryLoadImages);
 canvas.addEventListener('click', e => {
   if (!oyunabasladimi || oyundurdumu || countdownactive) return;
   const rect = canvas.getBoundingClientRect();
-  // Scale click coordinates from CSS pixels to canvas internal pixels (800x600)
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const clickX = (e.clientX - rect.left) * scaleX;
-  const clickY = (e.clientY - rect.top) * scaleY;
+  // Scale click coordinates from CSS pixels to canvas internal pixels
+  const cssScaleX = canvas.width / rect.width;
+  const cssScaleY = canvas.height / rect.height;
+  const clickX = (e.clientX - rect.left) * cssScaleX;
+  const clickY = (e.clientY - rect.top) * cssScaleY;
   const startX = player.x + player.width / 2;
   const startY = player.y + player.height / 2;
   const dx = clickX - startX;
   const dy = clickY - startY;
   const len = Math.hypot(dx, dy) || 1;
-  player.vx = dx / len * bullet_speed;
-  player.vy = dy / len * bullet_speed;
+  // Use scaled bullet speed for consistent gameplay across resolutions
+  const scaledBulletSpeed = bullet_speed * scaleX;
+  player.vx = dx / len * scaledBulletSpeed;
+  player.vy = dy / len * scaledBulletSpeed;
   shootSound.currentTime = 0;
   shootSound.play().catch(() => {});
   for (let i = 0; i < upgradesayaci; i++) {
     const angle = Math.atan2(dy, dx) + (i - (upgradesayaci - 1) / 2) * 0.2;
     bullets.push({
-      x: startX - 5,
-      y: startY - 5,
-      width: 10,
-      height: 10,
-      vx: Math.cos(angle) * bullet_speed,
-      vy: Math.sin(angle) * bullet_speed,
+      x: startX - 5 * scaleX,
+      y: startY - 5 * scaleY,
+      width: 10 * scaleX,
+      height: 10 * scaleY,
+      vx: Math.cos(angle) * scaledBulletSpeed,
+      vy: Math.sin(angle) * scaledBulletSpeed,
       life: 3
     });
   }
@@ -448,27 +553,34 @@ function update(dt) {
 
   if (oyundurdumu) return;
 
-  const enemyspeed = level * enemy_speed_base;
-  const bossspeed = boss_speed_base + level * 2;
+  // Scale speeds based on current canvas size relative to base resolution
+  const scaledPlayerSpeed = player_speed * scaleX;
+  const scaledBulletSpeed = bullet_speed * scaleX;
+  const scaledEnemySpeedBase = enemy_speed_base * scaleX;
+  const scaledBossSpeedBase = boss_speed_base * scaleX;
+  const scaledBossBulletSpeed = boss_bullet_speed_saf * scaleX;
+
+  const enemyspeed = level * scaledEnemySpeedBase;
+  const bossspeed = scaledBossSpeedBase + level * 2 * scaleX;
   const bossbuyukluk = boss_size_base + level * 2;
   const bosscan = boss_health_base * level;
-  const bossbulletspeed = boss_bullet_speed_saf + level * 100;
+  const bossbulletspeed = scaledBossBulletSpeed + level * 100 * scaleX;
   const bossbulletdamage = boss_bullet_damage_saf + Math.floor(level / 2);
   const bossbulletcount = boss_bullet_count_saf + Math.floor(level / 3);
 
-  if (keys['ArrowLeft'] || keys['KeyA']) player.x -= player_speed * delta;
-  if (keys['ArrowRight'] || keys['KeyD']) player.x += player_speed * delta;
-  if (keys['ArrowUp'] || keys['KeyW']) player.y -= player_speed * delta;
-  if (keys['ArrowDown'] || keys['KeyS']) player.y += player_speed * delta;
-  player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
-  player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
+  if (keys['ArrowLeft'] || keys['KeyA']) player.x -= scaledPlayerSpeed * delta;
+  if (keys['ArrowRight'] || keys['KeyD']) player.x += scaledPlayerSpeed * delta;
+  if (keys['ArrowUp'] || keys['KeyW']) player.y -= scaledPlayerSpeed * delta;
+  if (keys['ArrowDown'] || keys['KeyS']) player.y += scaledPlayerSpeed * delta;
+  player.x = Math.max(0, Math.min(gameWidth - player.width, player.x));
+  player.y = Math.max(0, Math.min(gameHeight - player.height, player.y));
 
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     b.x += b.vx * delta;
     b.y += b.vy * delta;
     b.life -= delta;
-    if (b.life <= 0 || b.x + b.width < 0 || b.x > canvas.width || b.y + b.height < 0 || b.y > canvas.height) {
+    if (b.life <= 0 || b.x + b.width < 0 || b.x > gameWidth || b.y + b.height < 0 || b.y > gameHeight) {
       bullets.splice(i, 1);
     }
   }
@@ -526,9 +638,9 @@ function update(dt) {
     }
     if (
       b.x + b.width < 0 ||
-      b.x > canvas.width ||
+      b.x > gameWidth ||
       b.y + b.height < 0 ||
-      b.y > canvas.height
+      b.y > gameHeight
     ) {
       bossmermi.splice(i, 1);
     }
@@ -542,7 +654,7 @@ function update(dt) {
 
 // --- Draw (Canvas Only) ---
 function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, gameWidth, gameHeight);
   ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
   ctx.fillStyle = '#ffd700';
   bullets.forEach(b => ctx.fillRect(b.x, b.y, b.width, b.height));
@@ -582,26 +694,30 @@ function checkBulletEnemyCollisions() {
 
 function spawnenemy() {
   const side = Math.floor(Math.random() * 4);
+  const enemyWidth = Math.round(player_size * scaleX);
+  const enemyHeight = Math.round(player_size * scaleY);
   let x, y;
   switch (side) {
-    case 0: x = Math.random() * (canvas.width - player_size); y = -player_size; break;
-    case 1: x = canvas.width; y = Math.random() * (canvas.height - player_size); break;
-    case 2: x = Math.random() * (canvas.width - player_size); y = canvas.height; break;
-    case 3: x = -player_size; y = Math.random() * (canvas.height - player_size); break;
+    case 0: x = Math.random() * (gameWidth - enemyWidth); y = -enemyHeight; break;
+    case 1: x = gameWidth; y = Math.random() * (gameHeight - enemyHeight); break;
+    case 2: x = Math.random() * (gameWidth - enemyWidth); y = gameHeight; break;
+    case 3: x = -enemyWidth; y = Math.random() * (gameHeight - enemyHeight); break;
   }
-  return { x, y, width: player_size, height: player_size };
+  return { x, y, width: enemyWidth, height: enemyHeight };
 }
 
 function spawnboss(size, health) {
   const side = Math.floor(Math.random() * 4);
+  const bossWidth = Math.round(size * scaleX);
+  const bossHeight = Math.round(size * scaleY);
   let x, y;
   switch (side) {
-    case 0: x = Math.random() * (canvas.width - size); y = -size; break;
-    case 1: x = canvas.width; y = Math.random() * (canvas.height - size); break;
-    case 2: x = Math.random() * (canvas.width - size); y = canvas.height; break;
-    case 3: x = -size; y = Math.random() * (canvas.height - size); break;
+    case 0: x = Math.random() * (gameWidth - bossWidth); y = -bossHeight; break;
+    case 1: x = gameWidth; y = Math.random() * (gameHeight - bossHeight); break;
+    case 2: x = Math.random() * (gameWidth - bossWidth); y = gameHeight; break;
+    case 3: x = -bossWidth; y = Math.random() * (gameHeight - bossHeight); break;
   }
-  return { x, y, width: size, height: size, health };
+  return { x, y, width: bossWidth, height: bossHeight, health };
 }
 
 function dusmanhareketi(delta, speed) {
@@ -628,10 +744,10 @@ function bosshareketi(delta, speed) {
 
 function bossmermiolustur(x, y, angle, speed, damage) {
   return {
-    x: x - 5,
-    y: y - 5,
-    width: 10,
-    height: 10,
+    x: x - 5 * scaleX,
+    y: y - 5 * scaleY,
+    width: 10 * scaleX,
+    height: 10 * scaleY,
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
     damage,
@@ -721,8 +837,10 @@ function resetGameState() {
   bullet_speed = 500;
   playeremaxcan = 10;
   player.health = playeremaxcan;
-  player.x = canvas.width / 2 - player_size / 2;
-  player.y = canvas.height - player_size - 10;
+  player.x = gameWidth / 2 - Math.round(player_size * scaleX) / 2;
+  player.y = gameHeight - Math.round(player_size * scaleY) - 10 * scaleY;
+  player.width = Math.round(player_size * scaleX);
+  player.height = Math.round(player_size * scaleY);
   player.vx = 0;
   player.vy = 0;
   spawnTimer = 0;

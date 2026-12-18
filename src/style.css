@@ -73,8 +73,6 @@
   --z-ui: 10;
   
   /* Game Canvas */
-  --canvas-width: 800px;
-  --canvas-height: 600px;
   --canvas-border-radius: 12px;
 }
 
@@ -111,7 +109,7 @@ html, body {
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: var(--space-4);
+  padding: var(--space-2);
 }
 
 /* Canvas wrapper for responsive scaling */
@@ -709,7 +707,7 @@ html, body {
   }
   
   #game-container {
-    padding: var(--space-2);
+    padding: var(--space-1);
   }
   
   .volume-control {
@@ -773,7 +771,7 @@ html, body {
   }
   
   #game-container {
-    padding: var(--space-1);
+    padding: 0;
   }
   
   .btn-large {
@@ -847,7 +845,7 @@ html, body {
   }
   
   #game-container {
-    padding: var(--space-1);
+    padding: 0;
   }
   
   .volume-control {
