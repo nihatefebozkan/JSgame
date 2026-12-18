@@ -278,6 +278,16 @@ async function startGame() {
   countdowntimer = 0;
   bitissuresi = performance.now();
   
+  // Reset touch state
+  touchState.active = false;
+  touchState.isJoystick = false;
+  touchState.joystickId = null;
+  touchState.shootId = null;
+  touchState.startX = 0;
+  touchState.startY = 0;
+  touchState.currentX = 0;
+  touchState.currentY = 0;
+  
   bgAudio.loop = true;
   bgAudio.play().catch(() => {}); // Ignore autoplay errors
   
@@ -376,6 +386,22 @@ menuBtn.addEventListener('click', async () => {
 // Retry button for image load error
 retryBtn.addEventListener('click', retryLoadImages);
 
+// --- Touch State ---
+const touchState = {
+  active: false,
+  startX: 0,
+  startY: 0,
+  currentX: 0,
+  currentY: 0,
+  isJoystick: false,
+  joystickId: null,
+  shootId: null
+};
+
+// Joystick configuration
+const JOYSTICK_RADIUS = 80; // Max drag distance for joystick
+const JOYSTICK_DEADZONE = 15; // Minimum drag to start movement
+
 // --- Input Listeners ---
 canvas.addEventListener('click', e => {
   if (!oyunabasladimi || oyundurdumu || countdownactive) return;
@@ -407,6 +433,138 @@ canvas.addEventListener('click', e => {
     });
   }
 });
+
+// Touch event handlers for mobile support
+canvas.addEventListener('touchstart', e => {
+  if (!oyunabasladimi || oyundurdumu || countdownactive) return;
+  e.preventDefault(); // Prevent scrolling/zooming
+  
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const touch = e.changedTouches[i];
+    const touchX = (touch.clientX - rect.left) * scaleX;
+    const touchY = (touch.clientY - rect.top) * scaleY;
+    
+    // Determine if this is a joystick touch (left side) or shoot touch (right side)
+    const canvasCenterX = canvas.width / 2;
+    
+    if (touchX < canvasCenterX) {
+      // Left side - joystick movement
+      if (!touchState.isJoystick) {
+        touchState.active = true;
+        touchState.isJoystick = true;
+        touchState.joystickId = touch.identifier;
+        touchState.startX = touchX;
+        touchState.startY = touchY;
+        touchState.currentX = touchX;
+        touchState.currentY = touchY;
+      }
+    } else {
+      // Right side - shoot
+      if (!touchState.shootId) {
+        touchState.shootId = touch.identifier;
+        handleShoot(touchX, touchY);
+      }
+    }
+  }
+}, { passive: false });
+
+// Also allow resuming paused game with touch on canvas
+canvas.addEventListener('touchstart', e => {
+  if (oyunabasladimi && oyundurdumu && !countdownactive && !gameOver) {
+    resumeGame();
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchmove', e => {
+  if (!oyunabasladimi || oyundurdumu || countdownactive) return;
+  e.preventDefault(); // Prevent scrolling
+  
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const touch = e.changedTouches[i];
+    const touchX = (touch.clientX - rect.left) * scaleX;
+    const touchY = (touch.clientY - rect.top) * scaleY;
+    
+    if (touch.identifier === touchState.joystickId && touchState.isJoystick) {
+      touchState.currentX = touchX;
+      touchState.currentY = touchY;
+    }
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', e => {
+  if (!oyunabasladimi || oyundurdumu || countdownactive) return;
+  e.preventDefault();
+  
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const touch = e.changedTouches[i];
+    
+    if (touch.identifier === touchState.joystickId) {
+      // Joystick released
+      touchState.active = false;
+      touchState.isJoystick = false;
+      touchState.joystickId = null;
+      touchState.startX = 0;
+      touchState.startY = 0;
+      touchState.currentX = 0;
+      touchState.currentY = 0;
+    }
+    
+    if (touch.identifier === touchState.shootId) {
+      // Shoot touch released
+      touchState.shootId = null;
+    }
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchcancel', e => {
+  // Handle touch cancellation (e.g., system interrupt)
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const touch = e.changedTouches[i];
+    
+    if (touch.identifier === touchState.joystickId) {
+      touchState.active = false;
+      touchState.isJoystick = false;
+      touchState.joystickId = null;
+    }
+    
+    if (touch.identifier === touchState.shootId) {
+      touchState.shootId = null;
+    }
+  }
+}, { passive: false });
+
+// Handle shooting from touch coordinates
+function handleShoot(touchX, touchY) {
+  const startX = player.x + player.width / 2;
+  const startY = player.y + player.height / 2;
+  const dx = touchX - startX;
+  const dy = touchY - startY;
+  const len = Math.hypot(dx, dy) || 1;
+  player.vx = dx / len * bullet_speed;
+  player.vy = dy / len * bullet_speed;
+  shootSound.currentTime = 0;
+  shootSound.play().catch(() => {});
+  for (let i = 0; i < upgradesayaci; i++) {
+    const angle = Math.atan2(dy, dx) + (i - (upgradesayaci - 1) / 2) * 0.2;
+    bullets.push({
+      x: startX - 5,
+      y: startY - 5,
+      width: 10,
+      height: 10,
+      vx: Math.cos(angle) * bullet_speed,
+      vy: Math.sin(angle) * bullet_speed,
+      life: 3
+    });
+  }
+}
 
 const keys = {};
 document.addEventListener('keydown', e => keys[e.code] = true);
@@ -460,6 +618,25 @@ function update(dt) {
   if (keys['ArrowRight'] || keys['KeyD']) player.x += player_speed * delta;
   if (keys['ArrowUp'] || keys['KeyW']) player.y -= player_speed * delta;
   if (keys['ArrowDown'] || keys['KeyS']) player.y += player_speed * delta;
+
+  // Touch joystick movement (left side of screen)
+  if (touchState.active && touchState.isJoystick) {
+    const dx = touchState.currentX - touchState.startX;
+    const dy = touchState.currentY - touchState.startY;
+    const distance = Math.hypot(dx, dy);
+    
+    if (distance > JOYSTICK_DEADZONE) {
+      // Normalize and clamp to joystick radius
+      const clampedDistance = Math.min(distance, JOYSTICK_RADIUS);
+      const normalizedX = dx / distance;
+      const normalizedY = dy / distance;
+      
+      // Apply movement based on joystick displacement
+      player.x += normalizedX * player_speed * delta * (clampedDistance / JOYSTICK_RADIUS);
+      player.y += normalizedY * player_speed * delta * (clampedDistance / JOYSTICK_RADIUS);
+    }
+  }
+
   player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
   player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
 
@@ -555,7 +732,67 @@ function draw() {
   ctx.fillStyle = '#bb86fc';
   bossmermi.forEach(b => ctx.fillRect(b.x, b.y, b.width, b.height));
   
+  // Draw touch joystick visual feedback (mobile only)
+  drawTouchJoystick();
+  
   // Countdown is now handled by DOM overlay, not canvas
+}
+
+// Draw virtual joystick for touch movement
+function drawTouchJoystick() {
+  // Only draw on touch devices when joystick is active
+  if (!touchState.active || !touchState.isJoystick) return;
+  
+  const baseX = touchState.startX;
+  const baseY = touchState.startY;
+  const stickX = touchState.currentX;
+  const stickY = touchState.currentY;
+  const dx = stickX - baseX;
+  const dy = stickY - baseY;
+  const distance = Math.hypot(dx, dy);
+  
+  // Draw joystick base (outer circle)
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = '#00d9ff';
+  ctx.beginPath();
+  ctx.arc(baseX, baseY, JOYSTICK_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#00d9ff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  
+  // Draw joystick stick (inner circle) - clamped to radius
+  const clampedDistance = Math.min(distance, JOYSTICK_RADIUS);
+  const angle = Math.atan2(dy, dx) || 0;
+  const drawStickX = baseX + Math.cos(angle) * clampedDistance;
+  const drawStickY = baseY + Math.sin(angle) * clampedDistance;
+  
+  ctx.save();
+  ctx.globalAlpha = 0.6;
+  ctx.fillStyle = '#00d9ff';
+  ctx.beginPath();
+  ctx.arc(drawStickX, drawStickY, JOYSTICK_RADIUS * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  
+  // Draw direction indicator line
+  if (distance > JOYSTICK_DEADZONE) {
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    ctx.strokeStyle = '#00d9ff';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 5]);
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.lineTo(drawStickX, drawStickY);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 // --- HUD Update ---
@@ -727,6 +964,17 @@ function resetGameState() {
   player.vy = 0;
   spawnTimer = 0;
   bossshootsayac = 0;
+  
+  // Reset touch state
+  touchState.active = false;
+  touchState.isJoystick = false;
+  touchState.joystickId = null;
+  touchState.shootId = null;
+  touchState.startX = 0;
+  touchState.startY = 0;
+  touchState.currentX = 0;
+  touchState.currentY = 0;
+  
   updateHUD();
   hideAllOverlays();
 }
