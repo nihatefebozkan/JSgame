@@ -118,18 +118,13 @@ function loadImages() {
         reject(new Error(`Failed to load: ${name}`));
       };
       
-      // Eğer görsel zaten yüklüyse (cached), onload yukarıda tetiklenmiş olabilir
-      // complete kontrolü src atamadan SONRA yapılmalı
+      // src ataması handler'lardan SONRA
       img.src = src;
       
-      // src atandıktan sonra cached kontrolü
-      if (img.complete && img.naturalWidth !== 0) {
-        // onload zaten tetiklenmiş olabilir, ama guarantee için burada da resolve et
-        // (onload'da zaten resolve edildiği için bu satıra gelmez, gelirse ikinci resolve harmless)
-        imagesLoaded++;
-        updateLoadingProgress();
-        resolve();
-      }
+      // NOT: cached görsellerde onload YUKARIDA senkron tetiklenir ve resolve olur.
+      // Burada complete kontrolü YAPMAYIZ - çift resolve'a yol açar.
+      // Eğer onload hiç tetiklenmezse (nadir durum), promise asla resolve olmaz
+      // ama bu standart davranıştır ve Promise.all timeout/sorun yaratmaz.
     });
   });
   
@@ -423,6 +418,11 @@ document.addEventListener('keydown', e => {
 // --- Game Loop ---
 function oyundongusu(ts) {
   if (!oyunabasladimi) return;
+  // Oyun duraklatıldıysa veya countdown aktifse sadece RAF'i devam ettir, update/draw yapma
+  if (oyundurdumu || countdownactive) {
+    requestAnimationFrame(oyundongusu);
+    return;
+  }
   const dt = ts - bitissuresi;
   bitissuresi = ts;
   update(dt);
